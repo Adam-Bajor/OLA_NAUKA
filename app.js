@@ -7,12 +7,14 @@
   const LANGUAGE_PROFILES = {
     ola: {
       id: 'ola', label: 'OLA', pair: 'EN ↔ PL', file: 'slowa.txt', foreignCode: 'EN',
-      foreignName: 'ANGIELSKI', polishName: 'POLSKI', foreignLocale: 'en-US',
+      foreignName: 'ANGIELSKI', polishName: 'POLSKI', polishNameLower: 'polski', foreignNameLower: 'angielski',
+      ignoreLabel: 'Ignoruj polskie znaki', foreignLocale: 'en-US',
       defaultMode: 'mix', defaultIgnoreDiacritics: false, embedded: EMBEDDED_DICTIONARY_EN
     },
     maly: {
       id: 'maly', label: 'MAŁY', pair: 'PL ↔ DE', file: 'slowa_N.txt', foreignCode: 'DE',
-      foreignName: 'NIEMIECKI', polishName: 'POLSKI', foreignLocale: 'de-DE',
+      foreignName: 'NIEMIECKI', polishName: 'POLSKI', polishNameLower: 'polski', foreignNameLower: 'niemiecki',
+      ignoreLabel: 'Ignoruj niemieckie znaki', foreignLocale: 'de-DE',
       defaultMode: 'pl-foreign', defaultIgnoreDiacritics: true, embedded: EMBEDDED_DICTIONARY_DE
     }
   };
@@ -39,7 +41,7 @@
   function makeContext(profile) {
     return {
       profile, words: [], wordsLoaded: false, dictionaryStatus: null, deck: [], current: null, mode: profile.defaultMode,
-      direction: 'foreign-pl', correct: 0, wrong: 0, passes: 0, bestPasses: 0,
+      direction: 'foreign-pl', correct: 0, wrong: 0, passes: 0,
       review: [], reviewDeck: [], reviewMode: false, ignoreDiacritics: profile.defaultIgnoreDiacritics,
       locked: false, hasStartedDeck: false
     };
@@ -59,11 +61,11 @@
   function validDirection(direction) { return direction === 'foreign-pl' || direction === 'pl-foreign'; }
   function validMode(mode) { return mode === 'foreign-pl' || mode === 'pl-foreign' || mode === 'mix'; }
   function safeCount(value) { return Number.isSafeInteger(value) && value >= 0 ? value : 0; }
-  function wordForm(count) {
-    if (count === 1) return 'słówko';
+  function plural(count, one, few, many) {
+    if (count === 1) return one;
     const lastTwo = count % 100;
     const last = count % 10;
-    return last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'słówka' : 'słówek';
+    return last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? few : many;
   }
 
   function migrateLegacyOla() {
@@ -91,7 +93,6 @@
       context.correct = safeCount(saved.correct);
       context.wrong = safeCount(saved.wrong);
       context.passes = safeCount(saved.passes);
-      context.bestPasses = Math.max(context.passes, safeCount(saved.bestPasses));
       context.review = Array.isArray(saved.review) ? [...new Map(saved.review.filter(item =>
         item && typeof item.term === 'string' && validDirection(item.direction)
       ).map(item => [item.term + '|' + item.direction, { term: item.term, direction: item.direction }])).values()] : [];
@@ -103,7 +104,7 @@
   function persist(context) {
     safeSet(stateKey(context.profile.id), JSON.stringify({
       version: 2, correct: context.correct, wrong: context.wrong, passes: context.passes,
-      bestPasses: context.bestPasses, review: context.review, mode: context.mode,
+      review: context.review, mode: context.mode,
       ignoreDiacritics: context.ignoreDiacritics
     }));
   }
@@ -156,7 +157,7 @@
     const profile = state.profile;
     ui.brandSub.textContent = profile.pair;
     document.title = 'Słówka — ' + profile.pair;
-    ui.ignoreLabel.textContent = profile.id === 'ola' ? 'Ignoruj polskie znaki' : 'Ignoruj niemieckie znaki';
+    ui.ignoreLabel.textContent = profile.ignoreLabel;
     ui.ignore.checked = state.ignoreDiacritics;
     document.querySelectorAll('.mode-option').forEach(button => {
       const mode = button.dataset.mode;
@@ -172,9 +173,9 @@
       }
     });
     ui.modeCaption.textContent = state.mode === 'foreign-pl'
-      ? profile.foreignName[0] + profile.foreignName.slice(1).toLowerCase() + ' na polski'
+      ? profile.foreignNameLower[0].toUpperCase() + profile.foreignNameLower.slice(1) + ' na ' + profile.polishNameLower
       : state.mode === 'pl-foreign'
-        ? 'Polski na ' + (profile.id === 'ola' ? 'angielski' : 'niemiecki')
+        ? profile.polishNameLower[0].toUpperCase() + profile.polishNameLower.slice(1) + ' na ' + profile.foreignNameLower
         : 'Losowy kierunek — MIX';
   }
 
@@ -185,15 +186,13 @@
     const to = foreignToPolish ? profile.polishName : profile.foreignName;
     ui.label.textContent = 'PRZETŁUMACZ NA ' + to;
     ui.direction.innerHTML = from + ' <span>→</span> ' + to;
+    return foreignToPolish;
   }
 
   function renderPassCount() {
     const count = state.passes;
-    const ending = count % 100 >= 12 && count % 100 <= 14 ? 'zestawów'
-      : count % 10 === 1 ? 'zestaw'
-        : count % 10 >= 2 && count % 10 <= 4 ? 'zestawy' : 'zestawów';
     ui.passes.textContent = count;
-    ui.passUnit.textContent = ' ' + ending;
+    ui.passUnit.textContent = ' ' + plural(count, 'zestaw', 'zestawy', 'zestawów');
   }
 
   function updateStats() {
@@ -207,7 +206,7 @@
   function renderDictionaryStatus(context) {
     if (!context.wordsLoaded) return;
     const count = context.words.length;
-    const noun = wordForm(count);
+    const noun = plural(count, 'słówko', 'słówka', 'słówek');
     if (context.dictionaryStatus === 'local') {
       ui.dictionaryStatus.textContent = 'Tryb lokalny (file://) · słownik wbudowany · ' + count + ' ' + noun;
       ui.loadError.hidden = true;
@@ -223,11 +222,9 @@
 
   function renderReview() {
     const count = state.review.length;
-    const lastTwo = count % 100;
-    const last = count % 10;
     ui.reviewCount.textContent = count;
-    ui.reviewWord.textContent = wordForm(count);
-    ui.reviewVerb.textContent = last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'czekają' : 'czeka';
+    ui.reviewWord.textContent = plural(count, 'słówko', 'słówka', 'słówek');
+    ui.reviewVerb.textContent = plural(count, 'czeka', 'czekają', 'czeka');
     ui.reviewButton.disabled = count === 0;
     ui.reviewProgress.style.width = count ? Math.min(100, count / Math.max(1, state.words.length) * 100) + '%' : '0%';
     ui.reviewStatus.textContent = count
@@ -259,7 +256,6 @@
       if (!state.deck.length) {
         if (state.hasStartedDeck) {
           state.passes++;
-          state.bestPasses = Math.max(state.bestPasses, state.passes);
           persist(state);
           updateStats();
         }
@@ -274,10 +270,9 @@
     state.current = word;
     state.currentReviewEntry = reviewEntry;
     state.locked = false;
-    const foreignToPolish = state.direction === 'foreign-pl';
+    const foreignToPolish = renderDirection();
     ui.prompt.textContent = foreignToPolish ? word.foreign : word.polish[0];
     ui.prompt.classList.toggle('long-prompt', ui.prompt.textContent.length > 28);
-    renderDirection();
     ui.hint.textContent = 'Wpisz tłumaczenie i naciśnij Enter';
     ui.progress.textContent = state.reviewMode
       ? 'POWTÓRKI · ' + (state.reviewDeck.length + 1) + ' POZOSTAŁO'
@@ -465,7 +460,6 @@
     state.correct = 0;
     state.wrong = 0;
     state.passes = 0;
-    state.bestPasses = 0;
     state.review = [];
     state.reviewDeck = [];
     state.reviewMode = false;
@@ -478,14 +472,12 @@
     if (!window.confirm('Wyczyścić postępy obu języków, kolejki, tryby i ustawienia przełączników?')) return;
     Object.keys(LANGUAGE_PROFILES).forEach(id => {
       const context = contexts[id], profile = context.profile;
-      context.correct = 0; context.wrong = 0; context.passes = 0; context.bestPasses = 0;
+      context.correct = 0; context.wrong = 0; context.passes = 0;
       context.review = []; context.reviewDeck = []; context.mode = profile.defaultMode;
       context.ignoreDiacritics = profile.defaultIgnoreDiacritics; context.reviewMode = false;
       persist(context);
     });
-    safeSet(STORAGE_KEYS.letters, 'on');
-    letterChecking = true;
-    ui.letterCheck.checked = true;
+    setLetterChecking(true);
     if (state.wordsLoaded) {
       state.deck = shuffle(state.words);
       state.hasStartedDeck = true;
@@ -495,6 +487,17 @@
     }
     updateStats();
     renderReview();
+  }
+
+  function setLetterChecking(value) {
+    letterChecking = Boolean(value);
+    ui.letterCheck.checked = letterChecking;
+    safeSet(STORAGE_KEYS.letters, letterChecking ? 'on' : 'off');
+    if (!letterChecking) {
+      clearTimeout(liveTimer);
+      ui.diff.replaceChildren();
+      ui.diffMessage.textContent = '';
+    }
   }
 
   ui.form.addEventListener('submit', event => {
@@ -524,13 +527,7 @@
     if (ui.answer.value && !state.locked) paintDiff(bestAlignment(ui.answer.value, expectedAnswers()).result);
   });
   ui.letterCheck.addEventListener('change', () => {
-    letterChecking = ui.letterCheck.checked;
-    safeSet(STORAGE_KEYS.letters, letterChecking ? 'on' : 'off');
-    if (!letterChecking) {
-      clearTimeout(liveTimer);
-      ui.diff.replaceChildren();
-      ui.diffMessage.textContent = '';
-    }
+    setLetterChecking(ui.letterCheck.checked);
   });
   ui.answer.addEventListener('input', () => {
     clearTimeout(liveTimer);
@@ -556,8 +553,10 @@
     themeButton.setAttribute('aria-label', theme === 'dark' ? 'Włącz jasny motyw' : 'Włącz ciemny motyw');
   }
   let theme = safeGet('slowka-theme');
-  if (theme) applyTheme(theme);
-  else document.documentElement.removeAttribute('data-theme');
+  if (theme !== 'dark' && theme !== 'light') {
+    theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  applyTheme(theme);
   themeButton.addEventListener('click', () => {
     theme = (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark' ? 'light' : 'dark';
     applyTheme(theme);
