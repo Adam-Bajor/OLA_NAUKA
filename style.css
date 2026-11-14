@@ -30,4 +30,15 @@
 }
 
 .progress-actions{display:flex;gap:10px;width:100%}.progress-actions button{flex:1 1 0;min-width:0;min-height:44px;padding:8px 10px;border-radius:9px;font-family:inherit;font-size:11px;font-weight:600;line-height:1.25;text-align:center;white-space:normal;cursor:pointer}.clear-progress-button{border:1px solid #e7b7bb;background:var(--red-soft);color:var(--red)}.reset-streak-button{border:1px solid var(--line);background:var(--surface);color:var(--text)}
-@media (orientation:portrait) and (min-width:600px){.progress-actions{grid-column:1/-1}}
+@media (orientation:portrait) and (min-width:600px){.progress-actions,.language-switcher{grid-column:1/-1}}
+
+.toggle-group{display:flex;flex-direction:column;gap:8px;min-width:0}
+.card-footer{align-items:flex-start}
+.toggle-label{min-width:0;line-height:1.35}
+.toggle-label>span:last-child{overflow-wrap:anywhere}
+.prompt-word.long-prompt{font-size:clamp(22px,3.4vw,36px);letter-spacing:-.7px}
+.language-switcher{display:flex;gap:10px;width:100%;padding:0;border:0;background:none}
+.language-option{flex:1;min-width:0;min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);color:var(--muted);font-family:inherit;font-size:16px;font-weight:750;line-height:1.2;cursor:pointer}
+.language-option[aria-pressed="true"]{border-color:var(--blue);background:var(--blue);color:#fff}
+.language-option:focus-visible{outline:3px solid #4569e866;outline-offset:2px}
+@media(max-width:680px){.card-footer{flex-wrap:wrap}.toggle-group{gap:9px}.toggle-label{font-size:11px}.language-switcher{grid-column:1/-1}}

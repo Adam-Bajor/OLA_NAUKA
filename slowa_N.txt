@@ -1,0 +1,32 @@
+Gehen wir einfach über die Ampel.;Przejdźmy po prostu na światłach.
+Bei Rot! Das darf man doch nicht.;Na czerwonym? Tego nie wolno przecież robić!
+Ich bin schon angeschnallt.;Już zapięłam pasy.
+Dann können wir weiterfahren.;To możemy jechać dalej.
+Soll ich dir noch etwas erklären?;Czy mam ci coś jeszcze wyjaśnić?
+Ja, während der Prüfung geht das nicht mehr.;Tak, podczas egzaminu jest to już niemożliwe.
+Wo ist der Entwerter?;Gdzie jest kasownik?
+Zwischen der Tür und den Sitzen.;Między drzwiami a siedzeniami.
+Wie macht man einen Führerschein?;Jak robi się prawo jazdy?
+Zuerst gibt es den Theorieunterricht.;Najpierw są zajęcia teoretyczne.
+Warum bist du so aufgeregt?;Dlaczego jesteś tak zdenerwowany?
+Weil ich zum ersten Mal hinterm Steuer sitze.;Ponieważ pierwszy raz siedzę za kierownicą.
+Wie war die erste Fahrt?;Jaka była pierwsza jazda?
+Ich habe zweimal den Motor abgewürgt.;Dwukrotnie zgasł mi silnik.
+Und wie ist dein Fahrlehrer?;A jaki jest twój instruktor jazdy?
+Ziemlich unsympathisch und ungeduldig.;Dość niesympatyczny i niecierpliwy.
+Der Reifen ist leider geplatzt.;Niestety, dętka pękła.
+Bleib ruhig. Er wird gleich repariert.;Spokojnie. Zaraz będzie naprawiana.
+Ist die Batterie wieder leer?;Czy akumulator jest znów rozładowany?
+Ja, aber sie wird gerade aufgeladen.;Tak, ale właśnie jest ładowany.
+Was wird nach dem Unfall gemacht?;Co robi się po wypadku?
+Eine Schadensmeldung an die Versicherung.;Zgłoszenie szkody do ubezpieczyciela.
+Und was wird dann gemacht?;A co robi się potem?
+Dann wird beschrieben, was kaputt ist.;Potem opisuje się, co jest uszkodzone.
+Bist du verletzt?;Czy jesteś ranny?
+Ja, mein Bein blutet ganz schön stark.;Tak, moja noga bardzo krwawi.
+Machst du den Verband um die Wunde?;Czy założysz opatrunek wokół rany?
+Ich weiß nicht, ob das nötig ist.;Nie wiem, czy jest to konieczne.
+Wie ist der Unfall passiert?;Jak wydarzył się wypadek?
+Der Fahrer ist gegen einen Jungen gefahren.;Kierowca wjechał w chłopca.
+Ist der Fahrer zu schnell gefahren?;Czy kierowca jechał za szybko?
+Schwer zu sagen, ob er zu schnell war.;Trudno powiedzieć, czy jechał za szybko.
