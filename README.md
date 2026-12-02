@@ -8,7 +8,7 @@ Prosta aplikacja do nauki słownictwa w przeglądarce. Nie wymaga bibliotek, CDN
 - **MAŁY** ćwiczy polski ↔ niemiecki ze słownika **slowa_N.txt**.
 - Język wybiera się przyciskami w panelu bocznym. Każdy profil ma osobne statystyki, tryb, ustawienia znaków diakrytycznych i kolejkę powtórek.
 
-Oba słowniki są zapisane jako UTF-8 i mają format **obcy;polski|wariant**. Każda linia zawiera jeden wpis; po średniku można podać kilka polskich tłumaczeń rozdzielonych znakiem **|**. Puste linie i wiersze zaczynające się od **#** są pomijane. Plik **slowa.txt** zawiera 15 haseł, a **slowa_N.txt** zawiera 32 hasła.
+Oba słowniki są zapisane jako UTF-8 i mają format **obcy;polski|wariant**. Każda linia zawiera jeden wpis; po średniku można podać kilka polskich tłumaczeń rozdzielonych znakiem **|**. Puste linie i wiersze zaczynające się od **#** są pomijane. Plik **slowa.txt** zawiera 30 haseł (15 + 15), a **slowa_N.txt** zawiera 32 hasła.
 
 ## Funkcje
 
@@ -35,3 +35,8 @@ Projekt jest publikowany przez GitHub Pages z gałęzi main, z katalogu root (/)
 ## Cache zasobów
 
 Po każdej zmianie style.css lub app.js zwiększ parametr ?v=N w odpowiednim odnośniku w index.html, aby przeglądarka pobrała nową wersję pliku.
+
+
+## Działy OLA
+
+Słownik slowa.txt dzieli się nagłówkami # unit: N. Wpisy bez nagłówka należą do działu 1. Statystyki i kolejka powtórek są osobne dla każdego działu. Kolejny dział dodaje się przez dopisanie na końcu pliku nagłówka # unit: 3 (lub następnego numeru) i nowych wpisów; dla trybu lokalnego tę samą treść należy dopisać do wbudowanego słownika w app.js.

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const EMBEDDED_DICTIONARY_EN = 'tasty;pyszny\nawful;okropny\nhungry;głodny\nthirsty;spragniony\nbored;znudzony\nexcited;podekscytowany\nfine;dobrze\nangry;zły\npear;gruszka\nplum;śliwka\ntomato;pomidor\ncucumber;ogórek\nbiscuit;ciastko\ncereal;płatki|owsianka\nmilk;mleko';
+  const EMBEDDED_DICTIONARY_EN = '# unit: 1\ntasty;pyszny\nawful;okropny\nhungry;głodny\nthirsty;spragniony\nbored;znudzony\nexcited;podekscytowany\nfine;dobrze\nangry;zły\npear;gruszka\nplum;śliwka\ntomato;pomidor\ncucumber;ogórek\nbiscuit;ciastko\ncereal;płatki|owsianka\nmilk;mleko\n# unit: 2\nget up;wstawać\nhave breakfast;jeść śniadanie\ngo to school;iść do szkoły\nhave dinner;jeść obiad\ntidy my room;sprzątać swój pokój\nrelax;odpoczywać\ndo my homework;odrabiać zadanie domowe\ngo to bed;iść spać\nMonday;poniedziałek\nTuesday;wtorek\nWednesday;środa\nThursday;czwartek\nFriday;piątek\nSaturday;sobota\nSunday;niedziela';
   const EMBEDDED_DICTIONARY_DE = 'Gehen wir einfach über die Ampel.;Przejdźmy po prostu na światłach.\nBei Rot! Das darf man doch nicht.;Na czerwonym? Tego nie wolno przecież robić!\nIch bin schon angeschnallt.;Już zapięłam pasy.\nDann können wir weiterfahren.;To możemy jechać dalej.\nSoll ich dir noch etwas erklären?;Czy mam ci coś jeszcze wyjaśnić?\nJa, während der Prüfung geht das nicht mehr.;Tak, podczas egzaminu jest to już niemożliwe.\nWo ist der Entwerter?;Gdzie jest kasownik?\nZwischen der Tür und den Sitzen.;Między drzwiami a siedzeniami.\nWie macht man einen Führerschein?;Jak robi się prawo jazdy?\nZuerst gibt es den Theorieunterricht.;Najpierw są zajęcia teoretyczne.\nWarum bist du so aufgeregt?;Dlaczego jesteś tak zdenerwowany?\nWeil ich zum ersten Mal hinterm Steuer sitze.;Ponieważ pierwszy raz siedzę za kierownicą.\nWie war die erste Fahrt?;Jaka była pierwsza jazda?\nIch habe zweimal den Motor abgewürgt.;Dwukrotnie zgasł mi silnik.\nUnd wie ist dein Fahrlehrer?;A jaki jest twój instruktor jazdy?\nZiemlich unsympathisch und ungeduldig.;Dość niesympatyczny i niecierpliwy.\nDer Reifen ist leider geplatzt.;Niestety, dętka pękła.\nBleib ruhig. Er wird gleich repariert.;Spokojnie. Zaraz będzie naprawiana.\nIst die Batterie wieder leer?;Czy akumulator jest znów rozładowany?\nJa, aber sie wird gerade aufgeladen.;Tak, ale właśnie jest ładowany.\nWas wird nach dem Unfall gemacht?;Co robi się po wypadku?\nEine Schadensmeldung an die Versicherung.;Zgłoszenie szkody do ubezpieczyciela.\nUnd was wird dann gemacht?;A co robi się potem?\nDann wird beschrieben, was kaputt ist.;Potem opisuje się, co jest uszkodzone.\nBist du verletzt?;Czy jesteś ranny?\nJa, mein Bein blutet ganz schön stark.;Tak, moja noga bardzo krwawi.\nMachst du den Verband um die Wunde?;Czy założysz opatrunek wokół rany?\nIch weiß nicht, ob das nötig ist.;Nie wiem, czy jest to konieczne.\nWie ist der Unfall passiert?;Jak wydarzył się wypadek?\nDer Fahrer ist gegen einen Jungen gefahren.;Kierowca wjechał w chłopca.\nIst der Fahrer zu schnell gefahren?;Czy kierowca jechał za szybko?\nSchwer zu sagen, ob er zu schnell war.;Trudno powiedzieć, czy jechał za szybko.';
 
   const LANGUAGE_PROFILES = {
@@ -29,7 +29,7 @@
     reviewButton: $('#review-button'), reviewProgress: $('#review-progress'), reviewStatus: $('#review-status'),
     ignore: $('#ignore-diacritics'), ignoreLabel: $('#ignore-label'), letterCheck: $('#letter-check'),
     loadError: $('#load-error'), loadErrorText: $('#load-error span'), dictionaryStatus: $('#dictionary-status'), modeCaption: $('#mode-caption'),
-    brandSub: $('#brand-sub')
+    brandSub: $('#brand-sub'), unitCard: $('#unit-card'), unitOptions: $('#unit-options')
   };
   const contexts = Object.create(null);
   const dictionaryLoads = Object.create(null);
@@ -41,12 +41,17 @@
   function makeContext(profile) {
     return {
       profile, words: [], wordsLoaded: false, dictionaryStatus: null, deck: [], current: null, mode: profile.defaultMode,
-      direction: 'foreign-pl', correct: 0, wrong: 0, passes: 0,
-      review: [], reviewDeck: [], reviewMode: false, ignoreDiacritics: profile.defaultIgnoreDiacritics,
+      direction: 'foreign-pl', unit: 1, units: { '1': { correct: 0, wrong: 0, passes: 0, review: [] } }, unitReviewDecks: Object.create(null),
+      reviewMode: false, ignoreDiacritics: profile.defaultIgnoreDiacritics,
       locked: false, hasStartedDeck: false
     };
   }
   Object.keys(LANGUAGE_PROFILES).forEach(id => { contexts[id] = makeContext(LANGUAGE_PROFILES[id]); });
+
+  function getUnitState(context = state) { if (!context.units[String(context.unit)]) context.units[String(context.unit)] = { correct: 0, wrong: 0, passes: 0, review: [] }; return context.units[String(context.unit)]; }
+  function setUnitState(context, values) { const key = String(context.unit); context.units[key] = { ...getUnitState(context), ...values }; }
+  Object.values(contexts).forEach(context => { ['correct','wrong','passes','review'].forEach(key => Object.defineProperty(context,key,{configurable:true,get(){return getUnitState(this)[key];},set(value){setUnitState(this,{[key]:value});}})); Object.defineProperty(context,'reviewDeck',{configurable:true,get(){return context.unitReviewDecks[String(context.unit)]||(context.unitReviewDecks[String(context.unit)]=[]);},set(value){context.unitReviewDecks[String(context.unit)]=value;}}); });
+  function unitWords(context = state) { return context.words.filter(word => word.unit === context.unit); }
 
   function safeGet(key) {
     try { return localStorage.getItem(key); } catch { return null; }
@@ -76,8 +81,8 @@
       const review = Array.isArray(old.review) ? old.review.filter(term => typeof term === 'string').map(term => ({ term, direction: 'foreign-pl' })) : [];
       const mode = oldMode === 'en-pl' ? 'foreign-pl' : oldMode === 'pl-en' ? 'pl-foreign' : 'mix';
       safeSet(stateKey('ola'), JSON.stringify({
-        version: 2, correct: safeCount(old.correct), wrong: safeCount(old.wrong), passes: 0,
-        bestPasses: 0, review, mode, ignoreDiacritics: false
+        version: 3, unit: 1, units: { '1': { correct: safeCount(old.correct), wrong: safeCount(old.wrong), passes: 0, review } },
+        mode, ignoreDiacritics: false
       }));
     } catch {}
     safeRemove('slowka-en-pl-v1');
@@ -85,40 +90,38 @@
   }
 
   function restoreContext(context) {
-    const profile = context.profile;
     try {
-      const raw = safeGet(stateKey(profile.id));
-      const saved = raw ? JSON.parse(raw) : null;
-      if (!saved || saved.version !== 2) return;
-      context.correct = safeCount(saved.correct);
-      context.wrong = safeCount(saved.wrong);
-      context.passes = safeCount(saved.passes);
-      context.review = Array.isArray(saved.review) ? [...new Map(saved.review.filter(item =>
-        item && typeof item.term === 'string' && validDirection(item.direction)
-      ).map(item => [item.term + '|' + item.direction, { term: item.term, direction: item.direction }])).values()] : [];
+      const raw = safeGet(stateKey(context.profile.id)), saved = raw ? JSON.parse(raw) : null;
+      if (!saved) return;
+      const cleanReview = review => Array.isArray(review) ? [...new Map(review.filter(item => item && typeof item.term === 'string' && validDirection(item.direction)).map(item => [item.term + '|' + item.direction, { term: item.term, direction: item.direction }])).values()] : [];
+      if (saved.version === 3 && saved.units && typeof saved.units === 'object') {
+        context.units = Object.create(null);
+        Object.entries(saved.units).forEach(([number,item]) => { if (/^[1-9]\d*$/.test(number) && item && typeof item === 'object') context.units[number] = { correct:safeCount(item.correct), wrong:safeCount(item.wrong), passes:safeCount(item.passes), review:cleanReview(item.review) }; });
+        context.unit = Number.isSafeInteger(saved.unit) && saved.unit > 0 ? saved.unit : 1;
+      } else if (saved.version === 2) { context.unit = 1; context.units = { '1': { correct:safeCount(saved.correct), wrong:safeCount(saved.wrong), passes:safeCount(saved.passes), review:cleanReview(saved.review) } }; } else return;
       if (validMode(saved.mode)) context.mode = saved.mode;
       if (typeof saved.ignoreDiacritics === 'boolean') context.ignoreDiacritics = saved.ignoreDiacritics;
     } catch {}
   }
 
-  function persist(context) {
-    safeSet(stateKey(context.profile.id), JSON.stringify({
-      version: 2, correct: context.correct, wrong: context.wrong, passes: context.passes,
-      review: context.review, mode: context.mode,
-      ignoreDiacritics: context.ignoreDiacritics
-    }));
+  function initializeUnits(context) {
+    const numbers = [...new Set(context.words.map(word => word.unit))].sort((a,b) => a-b);
+    numbers.forEach(number => { if (!context.units[String(number)]) context.units[String(number)] = {correct:0,wrong:0,passes:0,review:[]}; });
+    if (!numbers.includes(context.unit)) context.unit = numbers.includes(1) ? 1 : (numbers[0] || 1);
+    Object.keys(context.units).forEach(key => { if (!numbers.includes(Number(key))) delete context.units[key]; }); return numbers;
   }
-
+  function persist(context) { safeSet(stateKey(context.profile.id), JSON.stringify({version:3,unit:context.unit,units:context.units,mode:context.mode,ignoreDiacritics:context.ignoreDiacritics})); }
   function parseDictionary(text) {
-    return text.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#')).map(line => {
-      const split = line.indexOf(';');
-      if (split < 1) return null;
-      const foreign = line.slice(0, split).trim();
-      const polish = line.slice(split + 1).split('|').map(value => value.trim()).filter(Boolean);
-      return foreign && polish.length ? { foreign, polish: [...new Set(polish)] } : null;
-    }).filter(Boolean);
+    let currentUnit=1; const entries=[];
+    for (const rawLine of text.split(/\r?\n/)) {
+      const line=rawLine.trim(); if (!line) continue;
+      const header=line.match(/^#\s*unit\s*:?\s*(\d+)/i);
+      if (header) { const number=Number(header[1]); if (Number.isSafeInteger(number) && number>0) currentUnit=number; continue; }
+      if (line.startsWith('#')) continue; const split=line.indexOf(';'); if (split<1) continue;
+      const foreign=line.slice(0,split).trim(), polish=line.slice(split+1).split('|').map(value=>value.trim()).filter(Boolean);
+      if (foreign && polish.length) entries.push({foreign,polish:[...new Set(polish)],unit:currentUnit});
+    } return entries;
   }
-
   function shuffle(items) {
     const result = [...items];
     for (let i = result.length - 1; i > 0; i--) {
@@ -153,6 +156,12 @@
     });
   }
 
+  function renderUnitOptions() {
+    if (!state.wordsLoaded) return;
+    const numbers=[...new Set(state.words.map(word=>word.unit))].sort((a,b)=>a-b); ui.unitCard.hidden=numbers.length<=1; ui.unitOptions.replaceChildren();
+    numbers.forEach(number=>{const button=document.createElement('button'),selected=number===state.unit;button.className='unit-option'+(selected?' selected':'');button.dataset.unit=String(number);button.type='button';button.setAttribute('aria-pressed',String(selected));button.textContent=number;button.addEventListener('click',()=>setUnit(number));ui.unitOptions.append(button);});
+    const reset=$('#reset-streak-button');reset.textContent='Wyzeruj serię (dział '+state.unit+')';reset.title='Wyzeruje poprawne i błędne odpowiedzi, serię oraz powtórki działu '+state.unit+'.';
+  }
   function renderProfileLabels() {
     const profile = state.profile;
     ui.brandSub.textContent = profile.pair;
@@ -205,28 +214,20 @@
 
   function renderDictionaryStatus(context) {
     if (!context.wordsLoaded) return;
-    const count = context.words.length;
-    const noun = plural(count, 'słówko', 'słówka', 'słówek');
-    if (context.dictionaryStatus === 'local') {
-      ui.dictionaryStatus.textContent = 'Tryb lokalny (file://) · słownik wbudowany · ' + count + ' ' + noun;
-      ui.loadError.hidden = true;
-    } else if (context.dictionaryStatus === 'fallback') {
-      ui.dictionaryStatus.textContent = 'Tryb awaryjny · słownik wbudowany · ' + count + ' ' + noun;
-      ui.loadErrorText.textContent = 'Nie udało się wczytać pliku ' + context.profile.file + '; używam słownika wbudowanego.';
-      ui.loadError.hidden = false;
-    } else {
-      ui.dictionaryStatus.textContent = count + ' ' + noun + ' w bazie';
-      ui.loadError.hidden = true;
-    }
+    const count = unitWords(context).length, noun = plural(count, 'słówko', 'słówka', 'słówek');
+    const numbers = [...new Set(context.words.map(word => word.unit))].sort((a,b) => a-b);
+    const suffix = numbers.length > 1 ? ' · dział ' + context.unit + ' z ' + numbers.length : '';
+    if (context.dictionaryStatus === 'local') { ui.dictionaryStatus.textContent = 'Tryb lokalny (file://) · słownik wbudowany · ' + count + ' ' + noun + suffix; ui.loadError.hidden = true; }
+    else if (context.dictionaryStatus === 'fallback') { ui.dictionaryStatus.textContent = 'Tryb awaryjny · słownik wbudowany · ' + count + ' ' + noun + suffix; ui.loadErrorText.textContent = 'Nie udało się wczytać pliku ' + context.profile.file + '; używam słownika wbudowanego.'; ui.loadError.hidden = false; }
+    else { ui.dictionaryStatus.textContent = count + ' ' + noun + ' w bazie' + suffix; ui.loadError.hidden = true; }
   }
-
   function renderReview() {
     const count = state.review.length;
     ui.reviewCount.textContent = count;
     ui.reviewWord.textContent = plural(count, 'słówko', 'słówka', 'słówek');
     ui.reviewVerb.textContent = plural(count, 'czeka', 'czekają', 'czeka');
     ui.reviewButton.disabled = count === 0;
-    ui.reviewProgress.style.width = count ? Math.min(100, count / Math.max(1, state.words.length) * 100) + '%' : '0%';
+    ui.reviewProgress.style.width = count ? Math.min(100, count / Math.max(1, unitWords().length) * 100) + '%' : '0%';
     ui.reviewStatus.textContent = count
       ? 'Słówka z błędnymi odpowiedziami czekają na powtórkę.'
       : 'Twoja kolejka powtórek jest pusta.';
@@ -238,7 +239,8 @@
   }
 
   function nextWord() {
-    if (!state.words.length) return;
+    const activeWords = unitWords();
+    if (!activeWords.length) return;
     clearReveal();
     if (state.reviewMode) {
       state.reviewDeck = state.reviewDeck.filter(item => state.review.some(entry => entry.term === item.term && entry.direction === item.direction));
@@ -249,7 +251,7 @@
     let reviewEntry = null;
     if (state.reviewMode) {
       reviewEntry = state.reviewDeck.pop();
-      word = state.words.find(item => item.foreign === reviewEntry.term);
+      word = activeWords.find(item => item.foreign === reviewEntry.term);
       if (!word) { state.review = state.review.filter(item => item.term !== reviewEntry.term); persist(state); renderReview(); return nextWord(); }
       state.direction = reviewEntry.direction;
     } else {
@@ -259,7 +261,7 @@
           persist(state);
           updateStats();
         }
-        state.deck = shuffle(state.words);
+        state.deck = shuffle(activeWords);
         state.hasStartedDeck = true;
       }
       word = state.deck.pop();
@@ -276,7 +278,7 @@
     ui.hint.textContent = 'Wpisz tłumaczenie i naciśnij Enter';
     ui.progress.textContent = state.reviewMode
       ? 'POWTÓRKI · ' + (state.reviewDeck.length + 1) + ' POZOSTAŁO'
-      : state.words.length + (state.words.length === 1 ? ' SŁÓWKO W SESJI' : ' SŁÓWEK W SESJI');
+      : activeWords.length + (activeWords.length === 1 ? ' SŁÓWKO W SESJI' : ' SŁÓWEK W SESJI');
     ui.answer.value = '';
     ui.diff.replaceChildren();
     ui.diffMessage.textContent = '';
@@ -431,8 +433,9 @@
     renderProfileLabels();
     updateStats();
     if (state.wordsLoaded) {
+      renderUnitOptions();
       renderDictionaryStatus(state);
-      state.deck = shuffle(state.words);
+      state.deck = shuffle(unitWords());
       state.current = null;
       state.reviewMode = false;
       nextWord();
@@ -445,7 +448,9 @@
     state.words = result.words;
     state.wordsLoaded = true;
     state.dictionaryStatus = result.status;
-    state.deck = shuffle(state.words);
+    initializeUnits(state);
+    renderUnitOptions();
+    state.deck = shuffle(unitWords());
     state.hasStartedDeck = true;
     renderDictionaryStatus(state);
     state.reviewMode = false;
@@ -455,8 +460,13 @@
     renderReview();
   }
 
+  function setUnit(number) {
+    const numbers=[...new Set(state.words.map(word=>word.unit))];if(!numbers.includes(number)||number===state.unit)return;
+    persist(state);state.unit=number;state.current=null;state.locked=false;state.reviewMode=false;state.reviewDeck=[];state.deck=shuffle(unitWords());state.hasStartedDeck=true;
+    renderUnitOptions();renderDictionaryStatus(state);nextWord();updateStats();renderReview();persist(state);
+  }
   function resetActiveLanguage() {
-    if (!window.confirm('Wyzerować serię i wszystkie statystyki tego języka?')) return;
+    if (!window.confirm('Wyzerować serię i statystyki działu ' + state.unit + '?')) return;
     state.correct = 0;
     state.wrong = 0;
     state.passes = 0;
@@ -472,14 +482,14 @@
     if (!window.confirm('Wyczyścić postępy obu języków, kolejki, tryby i ustawienia przełączników?')) return;
     Object.keys(LANGUAGE_PROFILES).forEach(id => {
       const context = contexts[id], profile = context.profile;
-      context.correct = 0; context.wrong = 0; context.passes = 0;
-      context.review = []; context.reviewDeck = []; context.mode = profile.defaultMode;
+      Object.keys(context.units).forEach(number => { context.units[number] = { correct: 0, wrong: 0, passes: 0, review: [] }; context.unitReviewDecks[number] = []; }); context.mode = profile.defaultMode;
       context.ignoreDiacritics = profile.defaultIgnoreDiacritics; context.reviewMode = false;
       persist(context);
     });
     setLetterChecking(true);
     if (state.wordsLoaded) {
-      state.deck = shuffle(state.words);
+      renderUnitOptions(); renderDictionaryStatus(state);
+      state.deck = shuffle(unitWords());
       state.hasStartedDeck = true;
       state.current = null;
       renderProfileLabels();

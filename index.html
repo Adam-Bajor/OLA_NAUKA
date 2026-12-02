@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f5f7fb">
   <meta name="description" content="Prosta aplikacja do nauki angielskich, polskich i niemieckich słówek.">
   <title>Słówka — EN ↔ PL</title>
-  <link rel="stylesheet" href="style.css?v=7">
-  <script src="app.js?v=7" defer></script>
+  <link rel="stylesheet" href="style.css?v=8">
+  <script src="app.js?v=8" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -36,6 +36,7 @@
         </section>
       </section>
       <aside class="side-column" aria-label="Ustawienia nauki">
+        <section class="side-card unit-card" id="unit-card" hidden><div class="side-heading"><span class="section-icon">#</span><div><h2>Dział</h2><p>Wybierz partię słówek</p></div></div><div class="unit-options" id="unit-options" role="group" aria-label="Wybierz dział"></div></section>
         <section class="side-card mode-card"><div class="side-heading"><span class="section-icon">⇄</span><div><h2>Tryb nauki</h2><p>Wybierz kierunek tłumaczenia</p></div></div><div class="mode-options" role="group" aria-label="Kierunek nauki"><button class="mode-option" data-mode="foreign-pl" type="button"><span class="mode-code">EN</span><span class="mode-arrow">→</span><span class="mode-code">PL</span><span class="mode-check" aria-hidden="true">✓</span></button><button class="mode-option" data-mode="pl-foreign" type="button"><span class="mode-code">PL</span><span class="mode-arrow">→</span><span class="mode-code">EN</span><span class="mode-check" aria-hidden="true">✓</span></button><button class="mode-option selected" data-mode="mix" type="button"><span class="mode-label">MIX</span><span class="mode-check" aria-hidden="true">✓</span></button></div><div class="mode-caption" id="mode-caption">Losowy kierunek — MIX</div></section>
         <section class="side-card review-card"><div class="side-heading"><span class="section-icon review-icon">↻</span><div><h2>Powtórki</h2><p>Wróć do trudniejszych słówek</p></div></div><div class="review-row"><div><strong id="review-count">0</strong><span> <span id="review-word">słówek</span> <span id="review-verb">czeka</span></span></div><button id="review-button" class="outline-button" type="button" disabled>Powtórz błędne <span aria-hidden="true">→</span></button></div><div class="review-progress"><span id="review-progress"></span></div><p id="review-status" class="review-status">Twoja kolejka powtórek jest pusta.</p></section>
         <section class="tip-card"><div class="tip-star" aria-hidden="true">✳</div><div><strong>Wskazówka na dziś</strong><p>Regularne, krótkie sesje pomagają zapamiętać więcej. Nawet pięć minut robi różnicę.</p></div></section>

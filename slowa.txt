@@ -1,3 +1,4 @@
+# unit: 1
 tasty;pyszny
 awful;okropny
 hungry;głodny
@@ -13,3 +14,19 @@ cucumber;ogórek
 biscuit;ciastko
 cereal;płatki|owsianka
 milk;mleko
+# unit: 2
+get up;wstawać
+have breakfast;jeść śniadanie
+go to school;iść do szkoły
+have dinner;jeść obiad
+tidy my room;sprzątać swój pokój
+relax;odpoczywać
+do my homework;odrabiać zadanie domowe
+go to bed;iść spać
+Monday;poniedziałek
+Tuesday;wtorek
+Wednesday;środa
+Thursday;czwartek
+Friday;piątek
+Saturday;sobota
+Sunday;niedziela
