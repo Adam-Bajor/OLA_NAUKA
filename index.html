@@ -4,20 +4,42 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7fb">
-  <meta name="description" content="Prosta aplikacja do nauki angielskich, polskich i niemieckich słówek.">
-  <title>Słówka — EN ↔ PL</title>
-  <link rel="stylesheet" href="style.css?v=8">
-  <script src="app.js?v=8" defer></script>
+  <link rel="icon" href="data:,">
+  <title>Słówka — Angielski → Polski</title>
+  <script>try{const p=localStorage.getItem('demo:palette');document.documentElement.dataset.palette=['papier','kreda','fiszki','marker','biblioteka'].includes(p)?p:'default'}catch{document.documentElement.dataset.palette='default'}</script>
+  <link rel="stylesheet" href="style.css?v=3b8cb1e0167e">
+  <script src="app.js?v=28f05413f34d" defer></script>
 </head>
 <body>
+  <div id="panel-backdrop" class="panel-backdrop" hidden></div>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="./" aria-label="Słówka — strona główna"><span class="brand-mark" aria-hidden="true">Aa</span><span>Słówka<span class="brand-sub" id="brand-sub">EN ↔ PL</span></span></a>
-      <div class="top-actions"><span class="saved-note">Postęp zapisuje się automatycznie</span><button class="icon-button" id="theme-toggle" type="button" aria-label="Zmień motyw" title="Zmień motyw">☼</button></div>
+      <button id="left-panel-toggle" class="panel-trigger left-trigger" type="button" aria-label="Otwórz wybór języka i działów" aria-controls="left-drawer" aria-expanded="false"><span class="hamburger" aria-hidden="true"><i></i><i></i><i></i></span></button>
+      <a class="brand" href="./" aria-label="Słówka — strona główna"><span class="brand-mark" aria-hidden="true">Aa</span><span>Słówka<span class="brand-sub" id="brand-sub">Angielski → Polski</span></span></a>
+      <div class="header-actions"><button id="theme-toggle" class="panel-trigger theme-trigger" type="button" aria-label="W&#322;&#261;cz ciemny motyw" title="W&#322;&#261;cz ciemny motyw"><span id="theme-icon" aria-hidden="true">&#9790;</span></button><button id="right-panel-toggle" class="panel-trigger right-trigger" type="button" aria-label="Otw&#243;rz ustawienia i nagrody" aria-controls="right-drawer" aria-expanded="false"><span aria-hidden="true">&#9881;</span></button></div>
     </header>
+    <aside id="left-drawer" class="drawer drawer-left" aria-label="J&#281;zyk, dzia&#322;y, tryb nauki i nagrody do odebrania" aria-hidden="true" inert>
+      <h2>J&#281;zyk</h2>
+      <div class="language-switcher" role="group" aria-label="Wybierz j&#281;zyk nauki">
+        <button class="language-option" type="button" data-language="ola" aria-pressed="true" data-panel-focus>Angielski &rarr; Polski</button>
+        <button class="language-option" type="button" data-language="maly" aria-pressed="false">Niemiecki &rarr; Polski</button>
+      </div>
+      <section class="side-card unit-card" id="unit-card" hidden><div class="side-heading"><span class="section-icon">#</span><div><h2>Dzia&#322;y</h2><p>Wybierz dzia&#322; s&#322;&#243;wek</p></div></div><div class="unit-options" id="unit-options" role="group" aria-label="Wybierz dzia&#322;"></div></section>
+      <section class="drawer-section mode-card" aria-labelledby="mode-heading"><h2 id="mode-heading" class="drawer-section-heading">Tryb nauki</h2><div class="mode-options" role="group" aria-label="Kierunek nauki"><button class="mode-option" data-mode="foreign-pl" type="button"><span class="mode-code">EN</span><span class="mode-arrow">&rarr;</span><span class="mode-code">PL</span><span class="mode-check" aria-hidden="true">&#10003;</span></button><button class="mode-option" data-mode="pl-foreign" type="button"><span class="mode-code">PL</span><span class="mode-arrow">&rarr;</span><span class="mode-code">EN</span><span class="mode-check" aria-hidden="true">&#10003;</span></button><button class="mode-option selected" data-mode="mix" type="button"><span class="mode-label">MIX</span><span class="mode-check" aria-hidden="true">&#10003;</span></button></div><div class="mode-caption" id="mode-caption">Losowy kierunek &mdash; MIX</div></section>
+      <section class="drawer-section earned-section" aria-labelledby="earned-heading"><h2 id="earned-heading" class="drawer-section-heading">Nagrody do odebrania (<span id="earned-count">0</span>)</h2><div id="earned-rewards" class="earned-rewards"></div></section>
+    </aside>
+    <aside id="right-drawer" class="drawer drawer-right" aria-label="Ustawienia i konfiguracja nagr&#243;d" aria-hidden="true" inert>
+      <h2>Ustawienia</h2>
+      <div class="drawer-actions">
+        <button id="reset-streak-button" class="drawer-action" type="button" data-panel-focus>Wyzeruj post&#281;py (dzia&#322; 1)</button>
+        <button id="clear-progress-button" class="drawer-action" type="button">Wyczy&#347;&#263; wszystkie post&#281;py (cache)</button>
+      </div>
+      <section class="drawer-section palette-section" aria-labelledby="palette-heading"><h2 id="palette-heading">Motyw</h2><div class="palette-options" role="group" aria-label="Wybierz paletę kolorów"><button class="palette-option" type="button" data-palette-choice="default" aria-pressed="true"><span class="palette-swatch" aria-hidden="true"></span><span>Domyślny</span><span class="palette-check" aria-hidden="true">✓</span></button><button class="palette-option" type="button" data-palette-choice="papier" aria-pressed="false"><span class="palette-swatch" aria-hidden="true"></span><span>Papier</span><span class="palette-check" aria-hidden="true">✓</span></button><button class="palette-option" type="button" data-palette-choice="kreda" aria-pressed="false"><span class="palette-swatch" aria-hidden="true"></span><span>Kreda</span><span class="palette-check" aria-hidden="true">✓</span></button><button class="palette-option" type="button" data-palette-choice="fiszki" aria-pressed="false"><span class="palette-swatch" aria-hidden="true"></span><span>Fiszki</span><span class="palette-check" aria-hidden="true">✓</span></button><button class="palette-option" type="button" data-palette-choice="marker" aria-pressed="false"><span class="palette-swatch" aria-hidden="true"></span><span>Marker</span><span class="palette-check" aria-hidden="true">✓</span></button><button class="palette-option" type="button" data-palette-choice="biblioteka" aria-pressed="false"><span class="palette-swatch" aria-hidden="true"></span><span>Biblioteka</span><span class="palette-check" aria-hidden="true">✓</span></button></div></section>
+      <section class="drawer-section rewards-section" aria-labelledby="rewards-heading"><h2 id="rewards-heading">Nagrody</h2><div id="reward-definitions" class="reward-definitions"></div><button id="add-reward-button" class="outline-button add-reward-button" type="button">Dodaj nagrod&#281;</button></section>
+
+    </aside>
     <main class="main-layout">
-      <section class="learning-column" aria-labelledby="page-title">
-        <div class="intro"><div class="eyebrow"><span class="live-dot"></span> TWOJA CODZIENNA PRAKTYKA</div><h1 id="page-title">Małe kroki.<br><span>Wielkie słowa.</span></h1><p>Ćwicz we własnym tempie i buduj pewność słowo po słowie.</p></div>
+      <section class="learning-column" aria-label="Nauka słówek">
         <section class="practice-card" aria-label="Ćwiczenie ze słówek">
           <div class="card-top"><div class="direction-pill" id="direction-label">ANGIELSKI <span>→</span> POLSKI</div><div class="counter" id="progress-label">Gotowy do nauki</div></div>
           <div class="prompt-area"><div class="prompt-label" id="prompt-label">PRZETŁUMACZ NA POLSKI</div><div class="prompt-word" id="prompt-word" aria-live="polite">Wczytywanie…</div><div class="hint" id="hint">Wpisz tłumaczenie i naciśnij Enter</div></div>
@@ -26,26 +48,53 @@
             <div class="answer-row"><input id="answer" name="answer" type="text" placeholder="Twoja odpowiedź…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="feedback diff-message"><button class="check-button" id="check-button" type="submit">Sprawdź <span aria-hidden="true">↗</span></button></div>
             <div id="diff" class="diff" aria-label="Analiza liter"></div><div id="reveal-word" class="reveal-word" hidden aria-live="polite"><div class="reveal-label">POPRAWNA ODPOWIEDŹ</div><div id="reveal-text" class="reveal-text"></div></div><p id="diff-message" class="sr-only" aria-live="polite"></p><p id="feedback" class="feedback" aria-live="polite"></p>
           </form>
-          <div class="card-footer"><div class="toggle-group"><label class="toggle-label"><input id="ignore-diacritics" type="checkbox"><span class="switch"></span><span id="ignore-label">Ignoruj polskie znaki</span></label><label class="toggle-label"><input id="letter-check" type="checkbox" checked><span class="switch"></span><span>Sprawdzaj litery podczas pisania</span></label></div><button id="skip-button" class="text-button" type="button">Pomiń słówko <span aria-hidden="true">→</span></button></div>
+          <div class="practice-controls">
+            <div class="toggle-group">
+              <label class="toggle-label"><input id="ignore-diacritics" type="checkbox"><span class="switch"></span><span id="ignore-label">Ignoruj polskie znaki</span></label>
+              <label class="toggle-label"><input id="letter-check" type="checkbox" checked><span class="switch"></span><span>Sprawdzaj litery podczas pisania</span></label>
+            </div>
+            <button id="skip-button" class="text-button skip-link" type="button">Pomi&#324; s&#322;&#243;wko &rarr;</button>
+          </div>
         </section>
         <section class="stats-grid" aria-label="Statystyki sesji">
           <article class="stat-card"><span class="stat-icon green">✓</span><div><span class="stat-label">POPRAWNE</span><strong id="correct-count">0</strong></div></article>
           <article class="stat-card"><span class="stat-icon red">×</span><div><span class="stat-label">BŁĘDNE</span><strong id="wrong-count">0</strong></div></article>
           <article class="stat-card"><span class="stat-icon amber">♨</span><div><span class="stat-label">SERIA</span><strong><span id="streak-count">0</span><small id="streak-unit">zestawów</small></strong></div></article>
-          <article class="stat-card"><span class="stat-icon blue">◎</span><div><span class="stat-label">SKUTECZNOŚĆ</span><strong id="accuracy-count">—</strong></div></article>
+          <article class="stat-card"><span class="stat-icon blue">◉</span><div><span class="stat-label">SKUTECZNOŚĆ</span><strong id="accuracy-count">—</strong></div></article>
         </section>
       </section>
-      <aside class="side-column" aria-label="Ustawienia nauki">
-        <section class="side-card unit-card" id="unit-card" hidden><div class="side-heading"><span class="section-icon">#</span><div><h2>Dział</h2><p>Wybierz partię słówek</p></div></div><div class="unit-options" id="unit-options" role="group" aria-label="Wybierz dział"></div></section>
-        <section class="side-card mode-card"><div class="side-heading"><span class="section-icon">⇄</span><div><h2>Tryb nauki</h2><p>Wybierz kierunek tłumaczenia</p></div></div><div class="mode-options" role="group" aria-label="Kierunek nauki"><button class="mode-option" data-mode="foreign-pl" type="button"><span class="mode-code">EN</span><span class="mode-arrow">→</span><span class="mode-code">PL</span><span class="mode-check" aria-hidden="true">✓</span></button><button class="mode-option" data-mode="pl-foreign" type="button"><span class="mode-code">PL</span><span class="mode-arrow">→</span><span class="mode-code">EN</span><span class="mode-check" aria-hidden="true">✓</span></button><button class="mode-option selected" data-mode="mix" type="button"><span class="mode-label">MIX</span><span class="mode-check" aria-hidden="true">✓</span></button></div><div class="mode-caption" id="mode-caption">Losowy kierunek — MIX</div></section>
-        <section class="side-card review-card"><div class="side-heading"><span class="section-icon review-icon">↻</span><div><h2>Powtórki</h2><p>Wróć do trudniejszych słówek</p></div></div><div class="review-row"><div><strong id="review-count">0</strong><span> <span id="review-word">słówek</span> <span id="review-verb">czeka</span></span></div><button id="review-button" class="outline-button" type="button" disabled>Powtórz błędne <span aria-hidden="true">→</span></button></div><div class="review-progress"><span id="review-progress"></span></div><p id="review-status" class="review-status">Twoja kolejka powtórek jest pusta.</p></section>
-        <section class="tip-card"><div class="tip-star" aria-hidden="true">✳</div><div><strong>Wskazówka na dziś</strong><p>Regularne, krótkie sesje pomagają zapamiętać więcej. Nawet pięć minut robi różnicę.</p></div></section>
-        <div class="language-switcher" role="group" aria-label="Wybierz język nauki"><button class="language-option" type="button" data-language="ola" aria-pressed="true">OLA</button><button class="language-option" type="button" data-language="maly" aria-pressed="false">MAŁY</button></div>
-        <div class="progress-actions"><button id="clear-progress-button" class="reset-button clear-progress-button" type="button">Wyczyść postępy (cache)</button><button id="reset-streak-button" class="outline-button reset-streak-button" type="button" title="Wyzeruje poprawne i błędne odpowiedzi, serię, skuteczność i kolejkę powtórek tego języka.">Wyzeruj serię</button></div>
-      </aside>
+      <section class="review-card side-card" aria-label="Powtórki błędnych odpowiedzi"><div class="side-heading"><span class="section-icon review-icon">↻</span><div><h2>Powtórki</h2><p>Wróć do trudniejszych słówek</p></div></div><div class="review-row"><div><strong id="review-count">0</strong><span> <span id="review-word">słówek</span> <span id="review-verb">czeka</span></span></div><button id="review-button" class="outline-button" type="button" disabled>Powtórz błędne <span aria-hidden="true">→</span></button></div><div class="review-progress"><span id="review-progress"></span></div><p id="review-status" class="review-status">Twoja kolejka powtórek jest pusta.</p></section>
     </main>
-    <footer class="app-footer"><span>Ucz się we własnym tempie.</span><span id="dictionary-status">Słownik gotowy</span></footer>
+    <footer class="app-footer"><span id="footer-language">angielski &rarr; polski &middot; dzia&#322; 1 z 2</span><span id="dictionary-status">Słownik gotowy</span></footer>
     <div id="load-error" class="load-error" role="status" hidden><span>Nie udało się wczytać słownika.</span><button id="retry-button" type="button">Spróbuj ponownie</button></div>
+  </div>
+  <div id="reward-modal" class="modal-backdrop" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="reward-modal-title"><h2 id="reward-modal-title">Dodaj nagrodę</h2><form id="reward-form" novalidate><label for="reward-name">Nazwa nagrody</label><input id="reward-name" type="text" maxlength="60" required><label for="reward-chance">Szansa (%)</label><input id="reward-chance" type="text" inputmode="decimal" placeholder="np. 0,5" required><fieldset class="medal-choice-group"><legend>Stopień medalu</legend><label class="medal-choice"><input type="radio" name="reward-medal" value="gold" checked><span class="medal-mini" data-medal="gold" aria-hidden="true"><i></i></span>Złoty</label><label class="medal-choice"><input type="radio" name="reward-medal" value="silver"><span class="medal-mini" data-medal="silver" aria-hidden="true"><i></i></span>Srebrny</label><label class="medal-choice"><input type="radio" name="reward-medal" value="bronze"><span class="medal-mini" data-medal="bronze" aria-hidden="true"><i></i></span>Brązowy</label></fieldset><p id="reward-form-error" class="reward-form-error" role="alert"></p><div class="modal-actions"><button class="check-button" type="submit">Dodaj</button><button id="reward-cancel" class="outline-button" type="button">Anuluj</button></div></form></section>
+  </div>
+  <div id="reward-win-modal" class="modal-backdrop reward-win-backdrop" hidden>
+    <section class="modal-card reward-win-card" role="dialog" aria-modal="true" aria-labelledby="reward-win-title">
+      <canvas id="reward-confetti" aria-hidden="true"></canvas>
+      <div class="reward-win-content">
+        <svg class="reward-medal" data-medal="gold" viewBox="0 0 96 96" width="96" height="96" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="reward-ribbon-left" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7d66a"/><stop offset="1" stop-color="#d89b22"/></linearGradient>
+            <linearGradient id="reward-ribbon-right" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe88a"/><stop offset="1" stop-color="#c88418"/></linearGradient>
+            <linearGradient id="reward-medal-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".48" stop-color="#f3c94f"/><stop offset="1" stop-color="#d99a22"/></linearGradient>
+            <linearGradient id="reward-medal-silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".5" stop-color="#c9d1d9"/><stop offset="1" stop-color="#8d99a6"/></linearGradient>
+            <linearGradient id="reward-medal-bronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0c9a6"/><stop offset=".5" stop-color="#c98a52"/><stop offset="1" stop-color="#8b5a2b"/></linearGradient>
+          </defs>
+          <path class="medal-ribbon" d="M31 55 27 91l18-11 9 13 3-37z" fill="url(#reward-ribbon-left)" stroke="#b87917" stroke-width="2" stroke-linejoin="round"/>
+          <path class="medal-ribbon" d="m52 55 4 38 11-13 17 10-7-39z" fill="url(#reward-ribbon-right)" stroke="#b87917" stroke-width="2" stroke-linejoin="round"/>
+          <circle class="medal-disc" cx="48" cy="40" r="27" fill="url(#reward-medal-gold)" stroke="#b87917" stroke-width="3"/>
+          <circle class="medal-ring" cx="48" cy="40" r="21" fill="none" stroke="#fff2bd" stroke-width="2" opacity=".9"/>
+          <path class="medal-star" d="m48 24 4.8 10.1 11.1 1.4-8.2 7.6 2.2 11-9.9-5.7-9.9 5.7 2.2-11-8.2-7.6 11.1-1.4z" fill="#fff8d8" stroke="#bd8019" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+        <h2 id="reward-win-title">NAGRODA</h2>
+        <p id="reward-win-name" class="reward-win-name"></p>
+        <button id="reward-win-ok" class="check-button" type="button">OK</button>
+        <p class="reward-saved-note">Zapisano w nagrodach</p>
+      </div>
+    </section>
   </div>
 </body>
 </html>
