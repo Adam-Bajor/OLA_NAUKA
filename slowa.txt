@@ -37,7 +37,7 @@ angel;anioł
 star;gwiazda
 gingerbread;piernik
 stocking;skarpeta
-holly;ostrokrzew
+holly;jemioła
 chain;łańcuch
 elf;elf
 ball;bombka
