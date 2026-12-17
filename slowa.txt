@@ -44,3 +44,5 @@ ball;bombka
 candle;świeczka
 cookie;ciasteczko
 present;prezent
+
+sleigh;sanie
