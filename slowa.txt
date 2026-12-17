@@ -30,3 +30,17 @@ Thursday;czwartek
 Friday;piątek
 Saturday;sobota
 Sunday;niedziela
+# unit: 3
+Santa Claus;Święty Mikołaj
+Christmas tree;choinka
+angel;anioł
+star;gwiazda
+gingerbread;piernik
+stocking;skarpeta
+holly;ostrokrzew
+chain;łańcuch
+elf;elf
+ball;bombka
+candle;świeczka
+cookie;ciasteczko
+present;prezent
