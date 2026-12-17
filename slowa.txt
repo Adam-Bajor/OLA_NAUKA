@@ -46,3 +46,4 @@ cookie;ciasteczko
 present;prezent
 
 sleigh;sanie
+bell;dzwonek
